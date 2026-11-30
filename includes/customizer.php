@@ -12,6 +12,127 @@ require_once 'sanitize-callbacks.php';
 
 add_action( 'customize_controls_enqueue_scripts', 'minimalistflex_customizer_enqueue_scripts' );
 
+function minimalistflex_social_links_register( $wp_customize ) {
+    require_once 'class-description-only.php';
+
+    // Main section.
+    $wp_customize -> add_section( 'minimalistflex_social_links', Array(
+        'title' => esc_html__( 'Social Links', 'minimalistflex' ),
+        'description' => esc_html__( 'Add your social media links here. They will be displayed as icons in the secondary navigation menu.', 'minimalistflex' ),
+        'priority' => 80,
+        'capability' => 'edit_theme_options'
+    ) );
+
+    // Enabled?
+    $wp_customize -> add_setting( 'minimalistflex_social_links_enabled', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'default' => 'no',
+        'transport' => 'refresh'
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_social_links_enabled', Array(
+        'type' => 'radio',
+        'priority' => 1,
+        'section' => 'minimalistflex_social_links',
+        'label' => esc_html__( 'Enable Social Links', 'minimalistflex' ),
+        'choices' => Array(
+            'yes' => esc_html__( 'Yes', 'minimalistflex' ),
+            'no' => esc_html__( 'No', 'minimalistflex' )
+        )
+    ) );
+
+    require_once 'social-definitions.php';
+
+    foreach ( $social_platforms as $key => $label ) {
+        $wp_customize -> add_setting( 'minimalistflex_' . $key . '_link', Array(
+            'type' => 'theme_mod',
+            'capability' => 'edit_theme_options',
+            'transport' => 'refresh',
+            'sanitize_callback' => 'esc_url_raw'
+        ) );
+        $wp_customize -> add_control( 'minimalistflex_' . $key . '_link', Array(
+            'type' => 'url',
+            'priority' => 10,
+            'section' => 'minimalistflex_social_links',
+            'label' => sprintf( esc_html__( '%s', 'minimalistflex' ), $label ),
+        ) );
+    }
+
+    foreach ( $social_platforms_special as $key => $label ) {
+        $wp_customize -> add_setting( 'minimalistflex_' . $key . '_qr', Array(
+            'type' => 'theme_mod',
+            'capability' => 'edit_theme_options',
+            'transport' => 'refresh',
+            'sanitize_callback' => 'sanitize_key'
+        ) );
+        $wp_customize -> add_control( new WP_Customize_Media_Control(
+            $wp_customize,
+            'minimalistflex_' . $key . '_qr',
+            Array(
+                'type' => 'media',
+                'mime_type' => 'image',
+                'priority' => 10,
+                'section' => 'minimalistflex_social_links',
+                'label' => sprintf( esc_html__( '%s', 'minimalistflex' ), $label ),
+                // translators: %s: The name of the social media platform.
+                'description' => sprintf( esc_html__( 'Upload the QR code image for %s.', 'minimalistflex' ), $label ),
+            )
+        ) );
+     }
+
+    // Custom.
+    $wp_customize -> add_setting( 'minimalistflex_custom_social_link', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'refresh',
+        'sanitize_callback' => 'esc_url_raw'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_custom_social_icon', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'refresh',
+        'sanitize_callback' => 'sanitize_key'
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_custom_social_link', Array(
+        'type' => 'url',
+        'priority' => 70,
+        'section' => 'minimalistflex_social_links',
+        'label' => esc_html__( 'Custom Link', 'minimalistflex' ),
+    ) );
+    $wp_customize -> add_control( new WP_Customize_Media_Control(
+        $wp_customize,
+        'minimalistflex_custom_social_icon',
+        Array(
+            'type' => 'media',
+            'mime_type' => 'image',
+            'priority' => 80,
+            'section' => 'minimalistflex_social_links',
+            'label' => esc_html__( 'Custom Icon', 'minimalistflex' ),
+            'description' => esc_html__( 'Upload a custom icon for the custom link. Due to WordPress limitations you must use a plugin if you wish to use SVG.', 'minimalistflex' ),
+        )
+    ) );
+
+    // RSS
+    $wp_customize -> add_setting( 'minimalistflex_rss_enabled', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'refresh',
+        'default' => 'no',
+        'sanitize_callback' => 'minimalistflex_sanitize_radio_cb',
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_rss_enabled', Array(
+        'type' => 'radio',
+        'priority' => 90,
+        'section' => 'minimalistflex_social_links',
+        'label' => esc_html__( 'Enable RSS Link', 'minimalistflex' ),
+        'choices' => Array(
+            'yes' => esc_html__( 'Yes', 'minimalistflex' ),
+            'no' => esc_html__( 'No', 'minimalistflex' )
+        )
+    ) );
+}
+add_action( 'customize_register', 'minimalistflex_social_links_register' );
+
 function minimalistflex_default_featured_image_register( $wp_customize ) {
     require_once 'class-multi-image-control.php';
 
@@ -77,6 +198,8 @@ function minimalistflex_default_featured_image_register( $wp_customize ) {
 add_action( 'customize_register', 'minimalistflex_default_featured_image_register' );
 
 function minimalistflex_customize_color_register( $wp_customize ) {
+    $wp_customize->get_setting('header_textcolor')->transport = 'postMessage';
+
     require_once 'color-definitions.php';
     require_once 'class-color-palette-control.php';
 
@@ -96,7 +219,7 @@ function minimalistflex_customize_color_register( $wp_customize ) {
         $wp_customize -> add_setting( 'minimalistflex_color_' . $color_key, Array(
             'type' => 'theme_mod',
             'capability' => 'edit_theme_options',
-            'transport' => 'refresh',
+            'transport' => 'postMessage',
             'default' => $colors[$color_key],
             'sanitize_callback' => 'minimalistflex_sanitize_color_cb'
         ) );
@@ -109,7 +232,7 @@ function minimalistflex_customize_color_register( $wp_customize ) {
     $wp_customize -> add_setting( 'minimalistflex_color_disable_shadow', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
-        'transport' => 'refresh',
+        'transport' => 'postMessage',
         'default' => 'no',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
@@ -126,12 +249,50 @@ function minimalistflex_customize_color_register( $wp_customize ) {
     ) );
     $wp_customize -> get_control( 'background_color' ) -> description = esc_html__( 'The default background setting from the WordPress core. If set, it will blend with the content &amp; sidebar background colors set below.', 'minimalistflex' );
     $wp_customize -> get_control( 'header_textcolor' ) -> description = esc_html__( 'The default header text setting from the WordPress core. Used on the header and the toggle button.', 'minimalistflex' );
+
+    $wp_customize->add_setting( 'minimalistflex_content_background_blend', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
+        'default' => 50,
+        'sanitize_callback' => 'minimalistflex_sanitize_percentage_cb'
+    ) );
+    $wp_customize->add_control( 'minimalistflex_content_background_blend', Array(
+        'type' => 'number',
+        'label' => esc_html__( 'Content Background Blend', 'minimalistflex' ),
+        'description' => esc_html__( 'The theme will blend the background color with the background image when present. Choose how hard should the blend be.', 'minimalistflex' ),
+        'priority' => 30,
+        'section' => 'background_image',
+        'input_attrs' => Array(
+            'min' => 0,
+            'max' => 100
+        ),
+        'active_callback' => 'minimalistflex_is_background_image_present'
+    ) );
+    $wp_customize->add_setting( 'minimalistflex_sidebar_background_blend', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
+        'default' => 25,
+        'sanitize_callback' => 'minimalistflex_sanitize_percentage_cb'
+    ) );
+    $wp_customize->add_control( 'minimalistflex_sidebar_background_blend', Array(
+        'type' => 'number',
+        'label' => esc_html__( 'Sidebar Background Blend', 'minimalistflex' ),
+        'description' => esc_html__( 'The theme will blend the sidebar background color with the background image when present. Choose how hard should the blend be.', 'minimalistflex' ),
+        'priority' => 40,
+        'section' => 'background_image',
+        'input_attrs' => Array(
+            'min' => 0,
+            'max' => 100
+        ),
+        'active_callback' => 'minimalistflex_is_background_image_present'
+    ) );
 }
 
 function minimalistflex_customize_author_elements_register( $wp_customize ) {
     $metadatas = Array(
-        /* translators: This line is special. The part before <br> is the description of the section, while the rest is the option name.*/
-        'description' => esc_html__( 'Below are some metadatas that you may configure whether to display or not.<br>Description', 'minimalistflex' ),
+        'description' => esc_html__( 'Description', 'minimalistflex' ),
         'user_registered' => esc_html__( 'Registration time', 'minimalistflex' ),
         'user_url' => esc_html__( 'Website', 'minimalistflex' ),
         'user_email' => esc_html__( 'Email address', 'minimalistflex' )
@@ -151,12 +312,11 @@ function minimalistflex_customize_author_elements_register( $wp_customize ) {
                 'type' => 'radio',
                 'priority' => 45,
                 'capability' => 'edit_theme_options',
-                'label' => esc_html__( 'Metadatas', 'minimalistflex' ),
-                'description' => $metadatas[$metadata_key],
+                'label' => $metadatas[$metadata_key],
                 'section' => 'minimalistflex_layout_author',
                 'choices' => Array(
-                    'yes' => esc_html__( 'Yes', 'minimalistflex' ),
-                    'no' => esc_html__( 'No', 'minimalistflex' )
+                    'yes' => esc_html__( 'Display', 'minimalistflex' ),
+                    'no' => esc_html__( 'Don\'t Display', 'minimalistflex' )
                 )
             ) );   
         } else {
@@ -164,11 +324,11 @@ function minimalistflex_customize_author_elements_register( $wp_customize ) {
                 'type' => 'radio',
                 'priority' => 50,
                 'capability' => 'edit_theme_options',
-                'description' => $metadatas[$metadata_key],
+                'label' => $metadatas[$metadata_key],
                 'section' => 'minimalistflex_layout_author',
                 'choices' => Array(
-                    'yes' => esc_html__( 'Yes', 'minimalistflex' ),
-                    'no' => esc_html__( 'No', 'minimalistflex' )
+                    'yes' => esc_html__( 'Display', 'minimalistflex' ),
+                    'no' => esc_html__( 'Don\'t Display', 'minimalistflex' )
                 )
             ) );
         }
@@ -234,6 +394,20 @@ function minimalistflex_customize_register( $wp_customize ) {
         'priority' => 30,
         'capability' => 'edit_theme_options'
     ) );
+    $wp_customize -> add_section( 'minimalistflex_layout_error', Array(
+        'title' => _x( 'Error Pages', 'customizer section' , 'minimalistflex' ),
+        'description' => esc_html__( 'Here you may customize the layout of error pages.', 'minimalistflex' ),
+        'panel' => 'minimalistflex_layout',
+        'priority' => 35,
+        'capability' => 'edit_theme_options'
+    ) );
+    $wp_customize -> add_section( 'minimalistflex_layout_default', Array(
+        'title' => _x( 'Default Layout', 'customizer section' , 'minimalistflex' ),
+        'description' => esc_html__( 'Here you may customize the fallback layout of other pages.', 'minimalistflex' ),
+        'panel' => 'minimalistflex_layout',
+        'priority' => 35,
+        'capability' => 'edit_theme_options'
+    ) );
     $wp_customize -> add_section( 'minimalistflex_interface', Array(
         'title' => _x( 'Interface &amp; Elements', 'customizer section' , 'minimalistflex' ),
         'description' => esc_html__( 'You may customize your site\'s interface and the elements displayed here.', 'minimalistflex' ),
@@ -244,6 +418,12 @@ function minimalistflex_customize_register( $wp_customize ) {
         'title' => _x( 'Footer', 'customizer section', 'minimalistflex' ),
         'description' => esc_html__( 'You may customize how your footer looks like here.', 'minimalistflex' ),
         'priority' => 140,
+        'capability' => 'edit_theme_options'
+    ) );
+    $wp_customize -> add_section( 'minimalistflex_advanced', Array(
+        'title' => _x( 'Advanced Settings', 'customizer section' , 'minimalistflex' ),
+        'description' => esc_html__( 'Advanced settings. Should be kept default unless when developing...', 'minimalistflex' ),
+        'priority' => 150,
         'capability' => 'edit_theme_options'
     ) );
 
@@ -263,7 +443,7 @@ function minimalistflex_customize_register( $wp_customize ) {
     $wp_customize -> add_setting( 'minimalistflex_layout_home_sidebar', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
-        'transport' => 'refresh',
+        'transport' => 'postMessage',
         'default' => 'right',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
@@ -274,10 +454,31 @@ function minimalistflex_customize_register( $wp_customize ) {
         'default' => 'yes',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
-    $wp_customize -> add_setting( 'minimalistflex_layout_front_sidebar', Array(
+    $wp_customize -> add_setting( 'minimalistflex_layout_home_excerpt_mode', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
         'transport' => 'refresh',
+        'default' => 'excerpt',
+        'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_layout_home_excerpt_length', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'refresh',
+        'default' => 55,
+        'sanitize_callback' => 'minimalistflex_sanitize_int_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_layout_home_waterfall', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
+        'default' => 'no',
+        'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_layout_front_sidebar', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
         'default' => 'right',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
@@ -291,7 +492,7 @@ function minimalistflex_customize_register( $wp_customize ) {
     $wp_customize -> add_setting( 'minimalistflex_layout_archive_sidebar', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
-        'transport' => 'refresh',
+        'transport' => 'postMessage',
         'default' => 'right',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
@@ -312,7 +513,7 @@ function minimalistflex_customize_register( $wp_customize ) {
     $wp_customize -> add_setting( 'minimalistflex_layout_search_sidebar', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
-        'transport' => 'refresh',
+        'transport' => 'postMessage',
         'default' => 'right',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
@@ -340,7 +541,7 @@ function minimalistflex_customize_register( $wp_customize ) {
     $wp_customize -> add_setting( 'minimalistflex_layout_author_sidebar', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
-        'transport' => 'refresh',
+        'transport' => 'postMessage',
         'default' => 'right',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
@@ -368,7 +569,7 @@ function minimalistflex_customize_register( $wp_customize ) {
     $wp_customize -> add_setting( 'minimalistflex_layout_singular_sidebar', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
-        'transport' => 'refresh',
+        'transport' => 'postMessage',
         'default' => 'right',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
@@ -382,7 +583,56 @@ function minimalistflex_customize_register( $wp_customize ) {
     $wp_customize -> add_setting( 'minimalistflex_layout_page_sidebar', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
+        'default' => 'right',
+        'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_layout_error_sidebar', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
+        'default' => 'right',
+        'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_layout_error_header', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
         'transport' => 'refresh',
+        'default' => 'yes',
+        'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_layout_error_title', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
+        'default' => '',
+        'sanitize_callback' => 'esc_html'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_layout_error_message', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
+        'default' => '',
+        'sanitize_callback' => 'esc_html'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_layout_error_form', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'refresh',
+        'default' => 'yes',
+        'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_layout_default_header', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'refresh',
+        'default' => 'yes',
+        'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_layout_default_sidebar', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
         'default' => 'right',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
@@ -400,19 +650,19 @@ function minimalistflex_customize_register( $wp_customize ) {
         'default' => 'yes',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
-    $wp_customize -> add_setting( 'minimalistflex_interface_excerpt', Array(
-        'type' => 'theme_mod',
-        'capability' => 'edit_theme_options',
-        'transport' => 'refresh',
-        'default' => 55,
-        'sanitize_callback' => 'minimalistflex_sanitize_int_cb'
-    ) );
     $wp_customize -> add_setting( 'minimalistflex_interface_autoh2label', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
         'transport' => 'refresh',
         'default' => 'no',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_interface_autoh2label_underline', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'refresh',
+        'default' => 'no',
+        'sanitize_callback' => 'esc_html'
     ) );
     $wp_customize -> add_setting( 'minimalistflex_interface_comment_count', Array(
         'type' => 'theme_mod',
@@ -445,12 +695,14 @@ function minimalistflex_customize_register( $wp_customize ) {
     $wp_customize -> add_setting( 'minimalistflex_interface_thumbnail_height', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
         'default' => 'auto',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
     $wp_customize -> add_setting( 'minimalistflex_interface_thumbnail_height_px', Array(
         'type' => 'theme_mod',
         'capability' => 'edit_theme_options',
+        'transport' => 'postMessage',
         'default' => 300,
         'sanitize_callback' => 'minimalistflex_sanitize_int_cb'
     ) );
@@ -472,6 +724,20 @@ function minimalistflex_customize_register( $wp_customize ) {
         'capability' => 'edit_theme_options',
         'transport' => 'refresh',
         'default' => 'one',
+        'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_admin_warning', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'refresh',
+        'default' => 'no',
+        'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
+    ) );
+    $wp_customize -> add_setting( 'minimalistflex_beta_feature_enabled', Array(
+        'type' => 'theme_mod',
+        'capability' => 'edit_theme_options',
+        'transport' => 'refresh',
+        'default' => 'no',
         'sanitize_callback' => 'minimalistflex_sanitize_radio_cb'
     ) );
 
@@ -512,6 +778,39 @@ function minimalistflex_customize_register( $wp_customize ) {
             'yes' => esc_html__( 'Yes', 'minimalistflex' ),
             'no' => esc_html__( 'No', 'minimalistflex' )
         )
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_layout_home_waterfall', Array(
+        'type' => 'radio',
+        'priority' => 15,
+        'section' => 'minimalistflex_layout_home',
+        'label' => _x( 'Waterfall Layout', 'layout' , 'minimalistflex' ),
+        'description' => esc_html__( 'Select whether to use a two-column waterfall layout.', 'minimalistflex' ),
+        'choices' => Array(
+            'yes' => esc_html__( 'Yes', 'minimalistflex' ),
+            'no' => esc_html__( 'No', 'minimalistflex' )
+        ),
+        'active_callback' => 'minimalistflex_is_beta_feature_enabled'
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_layout_home_excerpt_mode', Array(
+        'type' => 'radio',
+        'priority' => 20,
+        'section' => 'minimalistflex_layout_home',
+        'label' => esc_html__( 'Blog Display Mode', 'minimalistflex' ),
+        'description' => esc_html__( 'Choose whether to display full posts or excerpts on the blog page.', 'minimalistflex' ),
+        'choices' => Array(
+            'full' => esc_html__( 'Full Posts', 'minimalistflex' ),
+            'excerpt' => esc_html__( 'Excerpts', 'minimalistflex' )
+        ),
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_layout_home_excerpt_length', Array(
+        'type' => 'number',
+        'priority' => 20,
+        'section' => 'minimalistflex_layout_home',
+        'label' => esc_html__( 'Excerpt Word Count', 'minimalistflex' ),
+        'description' => esc_html__( 'The word count of the excerpts on any archive page and the blog page.', 'minimalistflex' ),
+        'input_attrs' => Array(
+            'min' => 0
+        ),
     ) );
     $wp_customize -> add_control( 'minimalistflex_layout_front_sidebar', Array(
         'type' => 'radio',
@@ -706,6 +1005,77 @@ function minimalistflex_customize_register( $wp_customize ) {
             'no' => esc_html__( 'No', 'minimalistflex' )
         )
     ) );
+        $wp_customize -> add_control( 'minimalistflex_layout_error_sidebar', Array(
+        'type' => 'radio',
+        'priority' => 10,
+        'section' => 'minimalistflex_layout_error',
+        'label' => _x( 'Sidebar', 'layout' , 'minimalistflex' ),
+        'description' => esc_html__( 'Select whether to display the sidebar, and its location.', 'minimalistflex' ),
+        'choices' => Array(
+            'left' => esc_html__( 'Left sidebar', 'minimalistflex' ),
+            'right' => esc_html__( 'Right sidebar', 'minimalistflex' ),
+            'no' => esc_html__( 'No', 'minimalistflex' )
+        )
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_layout_error_header', Array(
+        'type' => 'radio',
+        'priority' => 15,
+        'section' => 'minimalistflex_layout_error',
+        'label' => _x( 'Header Image', 'layout' , 'minimalistflex' ),
+        'description' => esc_html__( 'Select whether to display the header image.', 'minimalistflex' ),
+        'choices' => Array(
+            'yes' => esc_html__( 'Yes', 'minimalistflex' ),
+            'no' => esc_html__( 'No', 'minimalistflex' )
+        )
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_layout_error_title', Array(
+        'type' => 'text',
+        'priority' => 20,
+        'section' => 'minimalistflex_layout_error',
+        'label' => _x( 'Error Page Title', 'layout' , 'minimalistflex' ),
+        'description' => esc_html__( 'Choose what title to display on the error page.', 'minimalistflex' )
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_layout_error_message', Array(
+        'type' => 'text',
+        'priority' => 25,
+        'section' => 'minimalistflex_layout_error',
+        'label' => _x( 'Error Page Message', 'layout' , 'minimalistflex' ),
+        'description' => esc_html__( 'Choose what message to display on the error page. The message will be displayed below the title.', 'minimalistflex' )
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_layout_error_form', Array(
+        'type' => 'radio',
+        'priority' => 30,
+        'section' => 'minimalistflex_layout_error',
+        'label' => _x( 'Search Form', 'layout' , 'minimalistflex' ),
+        'description' => esc_html__( 'Select whether to also display the search form on the error page.', 'minimalistflex' ),
+        'choices' => Array(
+            'yes' => esc_html__( 'Yes', 'minimalistflex' ),
+            'no' => esc_html__( 'No', 'minimalistflex' )
+        )
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_layout_default_sidebar', Array(
+        'type' => 'radio',
+        'priority' => 10,
+        'section' => 'minimalistflex_layout_default',
+        'label' => _x( 'Sidebar', 'layout' , 'minimalistflex' ),
+        'description' => esc_html__( 'Select whether to display the sidebar, and its location.', 'minimalistflex' ),
+        'choices' => Array(
+            'left' => esc_html__( 'Left sidebar', 'minimalistflex' ),
+            'right' => esc_html__( 'Right sidebar', 'minimalistflex' ),
+            'no' => esc_html__( 'No', 'minimalistflex' )
+        )
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_layout_default_header', Array(
+        'type' => 'radio',
+        'priority' => 15,
+        'section' => 'minimalistflex_layout_default',
+        'label' => _x( 'Header Image', 'layout' , 'minimalistflex' ),
+        'description' => esc_html__( 'Select whether to display the header image.', 'minimalistflex' ),
+        'choices' => Array(
+            'yes' => esc_html__( 'Yes', 'minimalistflex' ),
+            'no' => esc_html__( 'No', 'minimalistflex' )
+        )
+    ) );
     $wp_customize -> add_control( 'minimalistflex_interface_scroll_top', Array(
         'type' => 'radio',
         'priority' => 10,
@@ -717,19 +1087,23 @@ function minimalistflex_customize_register( $wp_customize ) {
             'no' => esc_html__( 'No', 'minimalistflex' )
         )
     ) );
-    $wp_customize -> add_control( 'minimalistflex_interface_excerpt', Array(
-        'type' => 'number',
-        'priority' => 20,
-        'section' => 'minimalistflex_interface',
-        'label' => esc_html__( 'Excerpt Word Count', 'minimalistflex' ),
-        'description' => esc_html__( 'The word count of the excerpts on any archive page and the blog page.', 'minimalistflex' )
-    ) );
     $wp_customize -> add_control( 'minimalistflex_interface_autoh2label', Array(
         'type' => 'radio',
         'priority' => 25,
         'section' => 'minimalistflex_interface',
         'label' => esc_html__( 'Auto h2 Label', 'minimalistflex' ),
         'description' => esc_html__( 'The theme can automatically theme and label the h2 elements in single posts and pages, providing a better visual. May not work well in all circumstances, use with caution.', 'minimalistflex' ),
+        'choices' => Array(
+            'yes' => esc_html__( 'Yes', 'minimalistflex' ),
+            'no' => esc_html__( 'No', 'minimalistflex' )
+        )
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_interface_autoh2label_underline', Array(
+        'type' => 'radio',
+        'priority' => 26,
+        'section' => 'minimalistflex_interface',
+        'label' => esc_html__( 'Auto h2 Label Underline', 'minimalistflex' ),
+        'description' => esc_html__( 'Optionally the theme can display an underline for auto-labeled h2 elements. Tend to break layout more than just the label.', 'minimalistflex' ),
         'choices' => Array(
             'yes' => esc_html__( 'Yes', 'minimalistflex' ),
             'no' => esc_html__( 'No', 'minimalistflex' )
@@ -824,6 +1198,17 @@ function minimalistflex_customize_register( $wp_customize ) {
             'one' => esc_html__( 'One column. Only shows the "Footer" widget area.', 'minimalistflex' ),
             'two' => esc_html__( 'Two columns. Also shows the "Footer 2" widget area.', 'minimalistflex' ),
             'three' => esc_html__( 'Three columns. Also shows the "Footer 3" widget area (aka all areas).', 'minimalistflex' )
+        )
+    ) );
+    $wp_customize -> add_control( 'minimalistflex_admin_warning', Array(
+        'type' => 'radio',
+        'priority' => 100,
+        'section' => 'minimalistflex_advanced',
+        'label' => esc_html__( 'Admin Warnings', 'minimalistflex' ),
+        'description' => esc_html__( 'The theme can display a warning when no widgets are set. Select "No" to disable this feature.', 'minimalistflex' ),
+        'choices' => Array(
+            'yes' => esc_html__( 'Yes', 'minimalistflex' ),
+            'no' => esc_html__( 'No', 'minimalistflex' )
         )
     ) );
 

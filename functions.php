@@ -53,16 +53,35 @@ function minimalistflex_add_supports() {
 	) );
 
 	add_theme_support( 'editor-styles' );
+	add_theme_support( 'customize-selective-refresh-widgets' );
+	add_theme_support( 'post-formats', Array( 'image', 'quote', 'status', 'link', 'aside' ) );
 	add_editor_style( 'css/editor.css' );
 
 	$content_width = '100%';
 }
 add_action( 'after_setup_theme', 'minimalistflex_add_supports' );
 
+// Dirty update hooking
+function minimalistflex_migrate_options() {
+	$current_version = wp_get_theme()->get('Version');
+  	$old_version = get_option( 'minimalistflex_theme_version' );
+
+	if ( $old_version !== $current_version ) {
+		$excerpt_length = get_option( 'minimalistflex_interface_excerpt', '55' );
+		if ( $excerpt_length !== '55' ) {
+			set_theme_mod( 'minimalistflex_layout_home_excerpt_length', $excerpt_length );
+			remove_option( 'minimalistflex_interface_excerpt' );
+		}
+		update_option( 'minimalistflex_theme_version', $current_version );
+	}
+}
+add_action( 'after_setup_theme', 'minimalistflex_migrate_options' );
+
 function minimalistflex_enqueue_files() {
     wp_enqueue_script( 'comment-reply' );
     wp_enqueue_style( 'style', get_stylesheet_uri() );
 	wp_enqueue_style( 'dashicons' );
+	wp_enqueue_style( 'minimalistflex-remixicon', get_template_directory_uri() . '/css/remixicon/remixicon.css' );
     wp_enqueue_script( 'minimalistflex-script', get_template_directory_uri() . '/js/menu.js', array('jquery'), null, true);
 	if ( get_theme_mod( 'minimalistflex_interface_autoh2label', 'no' ) == 'yes' ) {
 		wp_enqueue_style( 'minimalistflex-autoh2label-style', get_template_directory_uri() . '/css/autoh2label.css' );
@@ -70,6 +89,19 @@ function minimalistflex_enqueue_files() {
 }
 
 add_action( 'wp_head', 'minimalistflex_enqueue_files' );
+
+function minimalistflex_enqueue_preview_files() {
+	wp_enqueue_script( 'minimalistflex-preview-script', get_template_directory_uri() . '/js/preview.js', array('jquery', 'customize-preview'), null, true);
+}
+
+add_action( 'customize_preview_init', 'minimalistflex_enqueue_preview_files' );
+
+function minimalistflex_enqueue_customizer_files() {
+	wp_enqueue_style( 'minimalistflex-beta-feature-style', get_template_directory_uri() . '/css/beta-feature.css' );
+	wp_enqueue_script( 'minimalistflex-customizer-script', get_template_directory_uri() . '/js/customizer.js', array('jquery', 'customize-controls'), null, true);
+}
+
+add_action( 'customize_controls_enqueue_scripts', 'minimalistflex_enqueue_customizer_files' );
 
 function minimalistflex_widgets_init() {
 	register_sidebar( array(
@@ -88,6 +120,15 @@ function minimalistflex_widgets_init() {
 		'before_widget' => '<li id="%1$s" class="panel widget above-content-widget %2$s">',
 		'after_widget'  => '</li>',
 		'before_title'  => '<h2 class="panel-title widget-title above-content-widget-title">',
+		'after_title'   => '</h2>',
+	) );
+	register_sidebar( array(
+		'name'          => _x( 'Before Article', 'sidebar name' , 'minimalistflex' ),
+		'id'            => 'before-article',
+		'description'   => __( 'Widgets in this area will be shown before each article.', 'minimalistflex' ),
+		'before_widget' => '<li id="%1$s" class="before-article-widget %2$s">',
+		'after_widget'  => '</li>',
+		'before_title'  => '<h2 class="before-article-widget-title">',
 		'after_title'   => '</h2>',
 	) );
 	register_sidebar( array(
@@ -135,6 +176,12 @@ function minimalistflex_register_menus() {
             'main-menu' => __( 'Main Menu', 'minimalistflex' ),
         )
     );
+
+	    register_nav_menus(
+        array(
+            'secondary-menu' => __( 'Secondary Menu', 'minimalistflex' ),
+        )
+    );
 }
 add_action( 'init', 'minimalistflex_register_menus' );
 
@@ -147,7 +194,7 @@ function minimalistflex_dynamic_css() {
 add_action( 'wp_footer', 'minimalistflex_dynamic_css' );
 
 function minimalistflex_custom_excerpt_length() {
-	return intval( get_theme_mod( 'minimalistflex_interface_excerpt', '55' ) );
+	return get_theme_mod( 'minimalistflex_layout_home_excerpt_length', 55 );
 }
 add_filter( 'excerpt_length', 'minimalistflex_custom_excerpt_length', 999 );
 
@@ -163,4 +210,84 @@ function minimalistflex_get_first_image( $size = 'large' ) {
 		return $img_src[0];
 	}
 	return false;
+}
+
+function minimalistflex_render_color_css($colors) { ?>
+	:root {
+    --minimalistflex-header: <?php
+    $header_textcolor = get_header_textcolor();
+    if ( preg_match( '/#/', $header_textcolor ) ) {
+        echo esc_html( $header_textcolor );
+    } else {
+        echo esc_html( '#' . $header_textcolor );
+    }
+    ?>;
+    <?php $color_keys = array_keys( $colors ); ?>
+    <?php foreach( $color_keys as $color_key ): ?>
+    --minimalistflex-<?php echo esc_html( $color_key ) ?>: <?php echo esc_html( get_theme_mod( 'minimalistflex_color_' . $color_key, $colors[$color_key] ) ); ?>;
+    <?php endforeach; ?>
+    --minimalistflex-max-height: <?php
+        if ( get_theme_mod( 'minimalistflex_interface_thumbnail_height', 'flexible' ) === 'fixed' ) {
+            echo esc_html( get_theme_mod( 'minimalistflex_interface_thumbnail_height_px', 300 ) ) . 'px;';
+        } else {
+            echo esc_html( 'auto;' );
+        }
+    ?>
+    <?php if ( get_theme_mod( 'minimalistflex_color_disable_shadow', 'no' ) === 'yes' ): ?>
+    --minimalistflex-shadow: transparent;
+    --minimalistflex-shadow-light: transparent;
+    <?php else: ?>
+    --minimalistflex-shadow: rgba(0, 0, 0, 0.19);
+    --minimalistflex-shadow-light: rgba(0, 0, 0, 0.05);
+    <?php endif; ?>
+	}
+<?php }
+
+function minimalistflex_ensure_hashtag_color( $color ) {
+	if ( preg_match( '/#/', $color ) ) {
+		return esc_html( $color );
+	} else {
+		return esc_html( '#' . $color );
+	}
+}
+
+function minimalistflex_render_color_single( $color, $color_key ) {
+	?>
+<style id="minimalistflex-color-<?php echo esc_attr( $color_key ); ?>">
+	:root {
+		--minimalistflex-<?php echo esc_attr( $color_key ); ?>: <?php echo esc_html( $color ); ?>;
+	}
+</style>
+	<?php
+}
+
+function minimalistflex_is_background_image_present() {
+	return !empty( get_background_image() );
+}
+
+function minimalistflex_is_thumbnail_fixed() {
+	return get_theme_mod( 'minimalistflex_interface_thumbnail_height', 'auto' ) === 'fixed';
+}
+
+function minimalistflex_is_front_page_static() {
+	return get_option( 'show_on_front' ) === 'page';
+}
+
+function minimalistflex_is_beta_feature_enabled() {
+	return get_theme_mod( 'minimalistflex_beta_feature_enabled', 'no' ) === 'yes';
+}
+
+function minimalistflex_get_template_name( $post_format ) {
+	$reused = [
+		'quote' => 'status',
+		'image' => 'status',
+	];
+	$supported_formats = get_theme_support( 'post-formats' );
+	if ( array_key_exists( $post_format, $reused ) ) {
+		return $reused[$post_format];
+	} elseif ( in_array( $post_format, $supported_formats[0] ) ) {
+		return $post_format;
+	} else {
+		return 'standard';
+	}
 }

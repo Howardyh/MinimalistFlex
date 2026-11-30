@@ -24,7 +24,7 @@ if ( !defined( 'WPINC' ) ) {
     --minimalistflex-<?php echo esc_html( $color_key ) ?>: <?php echo esc_html( get_theme_mod( 'minimalistflex_color_' . $color_key, $colors[$color_key] ) ); ?>;
     <?php endforeach; ?>
     --minimalistflex-max-height: <?php
-        if ( get_theme_mod( 'minimalistflex_interface_thumbnail_height', 'flexible' ) === 'fixed' ) {
+        if ( get_theme_mod( 'minimalistflex_interface_thumbnail_height', 'auto' ) === 'fixed' ) {
             echo esc_html( get_theme_mod( 'minimalistflex_interface_thumbnail_height_px', 300 ) ) . 'px;';
         } else {
             echo esc_html( 'auto;' );
@@ -37,6 +37,8 @@ if ( !defined( 'WPINC' ) ) {
     --minimalistflex-shadow: rgba(0, 0, 0, 0.19);
     --minimalistflex-shadow-light: rgba(0, 0, 0, 0.05);
     <?php endif; ?>
+    --minimalistflex-content-blend: <?php echo esc_html( 100 - get_theme_mod( 'minimalistflex_content_background_blend', 50 ) ) . '%'; ?>;
+    --minimalistflex-sidebar-blend: <?php echo esc_html( 100 - get_theme_mod( 'minimalistflex_sidebar_background_blend', 25 ) ) . '%'; ?>;
 }
 
 </style>

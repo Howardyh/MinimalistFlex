@@ -1,19 +1,19 @@
 /**
  * Theme Name:        MinimalistFlex
- * Description:       MinimalistFlex is an elegant, easy to use theme that aims to provide a smooth user experience. As a classic theme, we try to provide as many options as possible, while not being overwhelming. With full support of flexible header images, custom colors and layout, multiple widget areas, you can still customize your site in a lot of ways. Compatibility is also an important affair: MinimalistFlex is tested on many versions with a minimum of WordPress 4.9 and PHP 5.6, ensuring that almost everyone can enjoy the theme without worrying to upgrade. Mobile users are also considered well: MinimalistFlex is fully responsive on its own, and works well even on very small screen sizes!
- * Version:           1.2
+ * Description:       MinimalistFlex is an elegant, resposive, and easy to use theme focused on blogging.
+ * Version:           1.6
  * Theme URI:         https://github.com/onmyodev/MinimalistFlex/
  * Author:            Frank419
  * Author URI:        https://onmyodev.com/
  * Tags:              two-columns ,left-sidebar, right-sidebar, custom-colors, custom-logo, custom-menu, editor-style, featured-images, flexible-header, footer-widgets, sticky-post, theme-options, translation-ready, blog
  * Text Domain:       minimalistflex
- * Tested up to:      6.7
+ * Tested up to:      7.0
  * Requires at least: 4.9
  * Requires PHP:      5.6
  * Requires CP:       1.0
  * License:           GNU General Public License v3.0 or later
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
- * Copyright:         The MinimalistFlex theme, Copyright Frank419 2024.
+ * Copyright:         The MinimalistFlex theme, Copyright Frank419 2024 - 2026.
  */
 
  /*
@@ -98,7 +98,7 @@ body.custom-background .minimalistflex-content {
     background-color: color-mix(
         in srgb,
         var(--minimalistflex-level2),
-        transparent 50%
+        transparent var(--minimalistflex-content-blend)
     );
 }
 
@@ -106,9 +106,13 @@ body.custom-background .minimalistflex-sidebar {
     background-color: color-mix(
         in srgb,
         var(--minimalistflex-level1),
-        transparent 25%
+        transparent var(--minimalistflex-sidebar-blend)
     );
-    box-shadow: none;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
 }
 
 textarea,
@@ -187,6 +191,8 @@ button:focus {
 .minimalistflex-master table {
     border: none;
     border-collapse: collapse;
+    width: 100%;
+	overflow-x: auto;
 }
 
 .minimalistflex-master table thead,
@@ -201,6 +207,22 @@ button:focus {
         var(--minimalistflex-header-sidebar),
         transparent 50%
     )
+}
+
+.minimalistflex-master table thead,
+.minimalistflex-master table tr {
+    background-color: transparent;
+}
+
+blockquote cite {
+    display: block;
+    font-size: 0.8em;
+    color: var(--minimalistflex-secondary);
+    text-align: right;
+}
+
+blockquote cite::before {
+    content: "— ";
 }
 
 .gallery-caption {
@@ -220,6 +242,13 @@ button:focus {
     font-size: 14px;
     top: -5px;
     left: 0;
+}
+
+.debug {
+    position: fixed;
+    left: 2em;
+    bottom: 2em;
+    z-index: 1000;
 }
 
 /*
@@ -268,11 +297,13 @@ button:focus {
     font-size: 1em;
     margin: 0;
     padding: 1em;
+    font-weight: bold;
 }
 
 .blog-title-link {
     color: var(--minimalistflex-header);
     text-decoration: none;
+    font-weight: bold;
 }
 
 .blog-title-link:hover {
@@ -441,6 +472,104 @@ button:focus {
     display: block;
 }
 
+.minimalistflex-secondary-menu {
+    background-color: var(--minimalistflex-secondary-menu-bg);
+    box-shadow: var(--minimalistflex-card-shadow);
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    align-items: center;
+}
+
+.minimalistflex-secondary-menu ul {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.minimalistflex-secondary-menu li {
+    margin: 0.5em 1em;
+    font-size: 12px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.minimalistflex-social-links {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+}
+
+.minimalistflex-social-link {
+    margin: 0.5em;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    text-decoration: none;
+    color: var(--minimalistflex-secondary-menu-text);
+    position: relative;
+}
+
+.minimalistflex-social-link > img {
+    width: 1em;
+    height: 1em;
+}
+
+.minimalistflex-social-link-qr {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 1000;
+    width: max-content;
+    background: var(--minimalistflex-level1);
+    padding: 10px;
+    box-shadow: var(--minimalistflex-card-shadow);
+    border-radius: 4px;
+}
+
+.minimalistflex-social-link-qr::after {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    right: 0.5em;
+    border-width: 6px;
+    border-style: solid;
+    border-color: transparent transparent var(--minimalistflex-level1) transparent;
+}
+
+.minimalistflex-social-link-hoverable:hover .minimalistflex-social-link-qr,
+.minimalistflex-social-link-hoverable:focus-within .minimalistflex-social-link-qr {
+    display: block;
+    overflow: visible;
+}
+
+.minimalistflex-social-link .minimalistflex-social-link-qr img {
+    display: block;
+    width: 200px;
+    height: auto;
+    max-width: none;
+}
+
+.minimalistflex-secondary-menu .sub-menu li {
+    margin: 0;
+    margin-left: 2em;
+}
+
+.minimalistflex-secondary-menu li a {
+    text-decoration: none;
+    font-weight: bold;
+    color: var(--minimalistflex-secondary-menu-text);
+}
+
 /*
  * Main content styles.
  */
@@ -458,6 +587,10 @@ button:focus {
     flex-direction: row-reverse;
 }
 
+.minimalistflex-sidebar-layout-no .minimalistflex-sidebar {
+    display: none !important;
+}
+
 .minimalistflex-content {
     width: 67%;
     background-color: var(--minimalistflex-level2);
@@ -465,6 +598,17 @@ button:focus {
 
 .minimalistflex-master.minimalistflex-sidebar-layout-no .minimalistflex-content {
     width: 100%;
+}
+
+.minimalistflex-home.waterfall {
+    column-count: 2;
+    column-gap: 1em;
+    margin: 2em;
+}
+
+.waterfall .panel {
+    break-inside: avoid;
+    margin: 1em;
 }
 
 .minimalistflex-sidebar {
@@ -494,7 +638,7 @@ button:focus {
 .panel.sticky::before {
     content: var(--minimalistflex-featured);
     position: absolute;
-    top: calc(-2em - 6px);
+    top: calc(-2em - 5px);
     right: 1em;
     padding: 0.5em 1em;
     color: var(--minimalistflex-contrast);
@@ -642,6 +786,7 @@ a.panel-author:focus {
     flex-direction: row;
     margin: 0;
     padding: 0;
+    clear: both;
 }
 
 .post-nav-links-indicator,
@@ -821,6 +966,7 @@ a.panel-author:focus {
     flex-direction: row;
     justify-content: left;
     align-items: center;
+    line-height: 0;
     padding: 1em;
     background-color: var(--minimalistflex-level2);
     border-top: solid 1px var(--minimalistflex-shadow);
@@ -836,6 +982,7 @@ a.panel-author:focus {
 
 .publisher > * {
     margin-right: 1em;
+    padding: 0;
 }
 
 .publisher-link img {
@@ -851,7 +998,9 @@ a.panel-author:focus {
 }
 
 .singular-card {
+    margin-top: 1em;
     box-shadow: var(--minimalistflex-card-shadow);
+    clear: both;
 }
 
 .singular-author {
@@ -905,6 +1054,10 @@ a.author-link {
     padding: 2em;
     width: 45%;
     margin: 1em 0;
+}
+
+.singular-adjacent-post h3 {
+    margin: 0;
 }
 
 .singular-previous-post {
@@ -1108,18 +1261,122 @@ p[class*=comment-form-] {
 }
 
 /*
+ * Post Format: Status.
+ */
+
+.status {
+    margin: 0 10%;
+}
+
+.status-main {
+    display: flex;
+    flex-direction: row;
+    margin: 0;
+    width: 100%;
+}
+
+.status-main > * {
+    margin: 1em;
+}
+
+.status-avatar {
+    width: 120px;
+    height: 120px;
+    flex-shrink: 0;
+}
+
+.status-content {
+    background-color: var(--minimalistflex-level1);
+    box-shadow: var(--minimalistflex-card-shadow);
+    padding: 0 1em;
+    position: relative;
+    flex-grow: 1;
+}
+
+.status-content::after {
+    content: '';
+    display: block;
+    width: 0;
+    height: 0;
+    border-width: 10px;
+    border-style: solid;
+    border-color: transparent var(--minimalistflex-level1) transparent transparent;
+    position: absolute;
+    top: 20px;
+    left: -20px;
+}
+
+.status-comments {
+    position: relative;
+}
+
+.status-comments .comments-area {
+    width: 100%;
+}
+
+/*
+ * Post Format: Quote.
+ */
+
+.quote {
+    margin: 0 10%;
+}
+
+.quote-main {
+    margin: 0;
+    width: 100%;
+}
+
+.quote-title {
+    font-size: 24px;
+    padding: 1em;
+    margin: 0;
+}
+
+.quote-comments {
+    position: relative;
+    margin: 10%;
+}
+
+.quote-comments .comments-area {
+    width: 100%;
+}
+
+.quote-title {
+    padding: 0;
+}
+
+/*
+ * Post Format: Image.
+ */
+
+.image {
+    margin: 0 10%;
+}
+
+.image-comments {
+    position: relative;
+    margin: 10%;
+}
+
+.image-comments .comments-area {
+    width: 100%;
+}
+
+/*
  * Search styles.
  */
 
-.search-form {
+.minimalistflex-search-form {
     display: flex;
     flex-wrap: wrap;
+    box-shadow: var(--minimalistflex-card-shadow);
 }
 
 .search-form label {
     display: flex;
     flex-grow: 1;
-    max-width: 100%;
+    max-width: calc(100% - 4em);
 }
 
 .search-field {
@@ -1128,16 +1385,17 @@ p[class*=comment-form-] {
     max-width: 100%;
     background-color: var(--minimalistflex-level1);
     color: var(--minimalistflex-default);
-    border: solid 1px var(--minimalistflex-default);
+    border: none;
 }
 
 .search-submit {
-    flex-grow: 1;
+    width: 4em;
+    height: 4em;
     border: none;
     border-radius: 0;
     background-color: var(--minimalistflex-tint);
     color: var(--minimalistflex-contrast);
-    padding: 1em 2em;
+    padding: 1em;
 }
 
 /*
@@ -1170,6 +1428,11 @@ p[class*=comment-form-] {
 .below-content-widgets {
     background-color: transparent;
     box-shadow: none;
+}
+
+.below-content-widgets li {
+    margin-left: 0;
+    margin-right: 0;
 }
 
 .widget > * {
@@ -1299,6 +1562,11 @@ p[class*=comment-form-] {
     padding: 1em 0;
 }
 
+.before-article-widgets,
+.before-article-widget {
+    list-style-type: none;
+}
+
 /*
  * The control bar styles.
  */
@@ -1353,6 +1621,7 @@ p[class*=comment-form-] {
     padding: 1.5em;
     background-color: var(--minimalistflex-footer-bg);
     position: relative;
+    box-shadow: var(--minimalistflex-card-shadow);
 }
 
 .minimalistflex-footer * {
@@ -1482,8 +1751,13 @@ p[class*=comment-form-] {
 }
 
 .alignwide {
-    margin-left: -15%;
-    width: 130%;
+    margin-left: -1em;
+    width: calc(100% + 2em);
+}
+
+.alignfull {
+    margin-left: -2em;
+    width: calc(100% + 4em);
 }
 
 @media only screen and (max-width:480px){
@@ -1574,6 +1848,10 @@ a img.alignwide {
         width: 100%;
     }
 
+    .waterfall {
+        column-count: 1;
+    }
+
     .publisher,
     .author-details {
         flex-wrap: wrap;
@@ -1585,6 +1863,24 @@ a img.alignwide {
 
     .singular-main {
         width: 80%;
+    }
+
+    .singular-adjacent-posts {
+        flex-wrap: nowrap;
+        flex-direction: column;
+    }
+    .singular-adjacent-post {
+        margin: 1em 0;
+        width: auto;
+    }
+
+    [class*=comment-form-] {
+        flex-direction: column;
+        flex-wrap: nowrap;
+    }
+
+    [class*=comment-form-] > label {
+        margin: 1em 0;
     }
 
     .minimalistflex-footer-widgets-container {
@@ -1673,7 +1969,25 @@ a img.alignwide {
         top: 22px;
         transform: rotate(-135deg);
     }
+    
+    .minimalistflex-secondary-menu-container {
+        display: none;
+    }
 
+    .minimalistflex-social-links {
+        flex-wrap: wrap;
+    }
+
+    .minimalistflex-social-link-qr {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+    }
+
+    .minimalistflex-social-link-qr::after {
+        right: 50%;
+        transform: translateX(50%);
+    }
 }
 
 @media screen and ( max-width: 600px ) {

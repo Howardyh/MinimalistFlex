@@ -1,6 +1,5 @@
 # MinimalistFlex
-MinimalistFlex is an elegant, easy to use theme that aims to 
-provide a smooth user experience.
+MinimalistFlex is an elegant, resposive, and easy to use theme focused on blogging.
 
 ## Description
 MinimalistFlex is a well designed theme that provides as 
@@ -41,6 +40,34 @@ changed.
 As a bonus, we have 4 pre-built color palettes for you.
 
 ## Changelog
+
+### 1.6
+* New widget area
+* Post formats support
+* Social links
+* Hide frontend warnings
+* Customization for the 404 page and the default template
+* CSS fixes
+
+### 1.5
+* True live updating of colors, sidebar layout, thumbnail image height.
+* Add settings for the strength of background color blending.
+* A new secondary menu.
+* CSS fixes.
+
+### 1.4
+* Added partial refresh for colors.
+* TODO: Further transforms to postMessage transport for live updating.
+
+### 1.3
+* Add functionality to disable the admin warnings.
+
+### 1.2.2
+* Bug fix
+
+### 1.2.1
+* Fixed a major styling issue on older versions of WordPress.
+* Improved styling of the comment area on smaller screen sizes.
 
 ### 1.2
 * Added "Previous Post" and "Next Post" links to posts (singular) pages.

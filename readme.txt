@@ -1,15 +1,14 @@
 === MinimalistFlex ===
-Stable tag:        1.2
+Stable tag:        1.6
 Contributors:      frank419
 Tags:              two-columns ,left-sidebar, right-sidebar, custom-colors, custom-logo, custom-menu, editor-style, featured-images, flexible-header, footer-widgets, sticky-post, theme-options, translation-ready, blog
-Tested up to:      6.7
+Tested up to:      7.0
 Requires at least: 4.9
 License:           GNU General Public License v3.0 or later
 License URI:       https://www.gnu.org/licenses/gpl-3.0.html
-Copyright:         The MinimalistFlex theme, Copyright Frank419 2024, licensed under GPLv3.
+Copyright:         The MinimalistFlex theme, Copyright Frank419 2024 - 2025, licensed under GPLv3.
 
-MinimalistFlex is an elegant, easy to use theme that aims to 
-provide a smooth user experience.
+MinimalistFlex is an elegant, resposive, and easy to use theme focused on blogging.
 
 == Description ==
 MinimalistFlex is a well designed theme that provides as 
@@ -50,6 +49,34 @@ changed.
 As a bonus, we have 4 pre-built color palettes for you.
 
 == Changelog ==
+
+= 1.6 =
+* New widget area
+* Post formats support
+* Social links
+* Hide frontend warnings
+* Customization for the 404 page and the default template
+* CSS fixes
+
+= 1.5 =
+* True live updating of colors, sidebar layout, thumbnail image height.
+* Add settings for the strength of background color blending.
+* A new secondary menu.
+* CSS fixes.
+
+= 1.4 =
+* Added partial refresh for colors.
+* TODO: Further transforms to postMessage transport for live updating.
+
+= 1.3 =
+* Add functionality to disable the admin warnings.
+
+= 1.2.2 =
+* Bug fix
+
+= 1.2.1 =
+* Fixed a major styling issue on older versions of WordPress.
+* Improved styling of the comment area on smaller screen sizes.
 
 = 1.2 =
 * Added "Previous Post" and "Next Post" links to posts (singular) pages.
